@@ -1,0 +1,119 @@
+<!--
+  Project: ProjectWebStorefront
+  Purpose Details: Project overview and instructions for running the storefront on Tomcat in IntelliJ.
+  Course: CMPSC 221
+  Author: Eric Duong
+  Date Developed: 12/10/2026
+  Last Date Changed: 12/10/2026
+  Revision: 1.1
+-->
+# ProjectWebStorefront — Tight Lines Tackle Co.
+
+| | |
+|---|---|
+| **Project** | ProjectWebStorefront |
+| **Purpose Details** | A fishing gear storefront connected to an embedded Apache Derby database. Shoppers browse three departments, add gear to a cart and go through a simulated checkout; an admin web login manages every product in the `product` table through create, read, update and delete forms (HTTP POST). |
+| **Course** | CMPSC 221 |
+| **Author** | Eric Duong |
+| **Date Developed** | 12/10/2026 |
+| **Last Date Changed** | 12/10/2026 |
+| **Revision** | 1.1 |
+
+## What it does
+
+- **Public storefront** that reads the `product` table live:
+
+| Page | URL | What it shows |
+|---|---|---|
+| `index.jsp` | `/` | Home page; the three department cards link to the department pages |
+| `rods_reels.jsp` | `/rods-and-reels` | Rods, reels and combos |
+| `line_lures.jsp` | `/line-and-lures` | Fishing line, leaders, crankbaits and soft plastics |
+| `tackle_accessories.jsp` | `/tackle-and-accessories` | Tackle boxes, nets, sunglasses and rain gear |
+| `shop.jsp` | `/shop` | All gear, with search |
+| `cart.jsp` | `/cart` | The cart: change quantities, remove items, see the total |
+| `checkout.jsp` | `/checkout` | Name, email, delivery choice and address |
+| `order_confirmation.jsp` | `/order-confirmation` | Order number, items and the final total |
+
+- **Product pictures**: every product card has a picture. `ProductArtServlet` (`/product-art/{type}/{color}.svg`) draws it from a template in `WEB-INF/product-art/`, painted in the product's color. The picture type and department come from words in the product name (rod, reel, combo, line, leader, crankbait, worm, tackle box, net, sunglasses, bibs ...), so the `product` table keeps exactly its six columns. A product with a name the app doesn't recognize gets a general gear picture and goes in Tackle & Accessories.
+- **Cart and simulated checkout** for shoppers (no login): the cart lives in the shopper's session, up to 20 of each item. Totals use 6% sales tax and three delivery choices: standard ($6.99, free on orders of $75 or more), express ($14.99) or free store pickup (no address needed). Checkout asks for **no card details**, charges nothing and saves nothing to the database; it shows a confirmation with an order number and the total, then empties the cart.
+- **Admin web login**: `admin` / `admin123`. The account is stored in the `admin_user` table as a salted PBKDF2 hash, never as plain text.
+- **Product CRUD**, each page using a form sent with **HTTP POST**:
+
+| Page | Servlet (URL) | What the POST does |
+|---|---|---|
+| `product_create.jsp` | `ProductCreateServlet` (`/product_create`) | Inserts a new row |
+| `product_read.jsp` | `ProductReadServlet` (`/product_read`) | Looks up a product by `product_id`, or searches by keyword (GET lists every product) |
+| `product_update.jsp` | `ProductUpdateServlet` (`/product_update`) | `action=load` fills the form, `action=save` updates the row |
+| `product_delete.jsp` | `ProductDeleteServlet` (`/product_delete`) | `action=review` shows the product, `action=delete` removes the row |
+
+## Run it in IntelliJ with Tomcat
+
+1. Open the project folder in IntelliJ IDEA Ultimate. IntelliJ loads `pom.xml` as a Maven project and downloads the libraries.
+2. Make sure Tomcat 10.1 is set up under **Settings → Build, Execution, Deployment → Application Servers**.
+3. Choose the **Storefront on Tomcat** run configuration (stored in `.run/`) and press **Run**. If your Tomcat has a different name, open **Run → Edit Configurations** and pick it under *Application server*. The deployment is `ProjectWebStorefront:war exploded` with the context path `/ProjectWebStorefront`.
+4. Open <http://localhost:8080/ProjectWebStorefront/> to shop, or click **Admin login** to manage products.
+
+The first run creates the database and runs the migrations automatically; nothing has to be set up by hand.
+
+## The Derby database
+
+The embedded database lives in the `storefrontdb` folder inside this project
+(`C:/Users/ericq/IdeaProjects/ProjectWebStorefront/storefrontdb` on Eric's computer). `core/DB.java` builds that path from your home folder, so it also works on another computer. To keep the database somewhere else, add `-Dstorefront.db.folder=C:/your/folder` to the Tomcat VM options.
+
+Flyway runs the scripts in `src/main/resources/db/migrations` once each, in order:
+
+| Script | What it does |
+|---|---|
+| `V1__Create_Product.sql` | Creates the `product` table |
+| `V2__Insert_Products.sql` | Adds 12 starter fishing products |
+| `V3__Create_Admin_User.sql` | Creates `admin_user` and the `admin` account |
+
+`product` table:
+
+| Column | Type |
+|---|---|
+| `product_id` | `INT` identity primary key (generated by Derby) |
+| `product_name` | `VARCHAR(60)` |
+| `product_description` | `VARCHAR(255)` |
+| `product_color` | `VARCHAR(30)` |
+| `product_size` | `VARCHAR(30)` |
+| `product_price` | `DECIMAL(10,2)`, never negative |
+
+### Viewing the data in IntelliJ's Database tool
+
+1. **Stop Tomcat first.** Embedded Derby lets only one program open the database at a time.
+2. In the **Database** tool window choose **+ → Data Source → Apache Derby (Embedded)** and use the URL
+   `jdbc:derby:C:/Users/ericq/IdeaProjects/ProjectWebStorefront/storefrontdb` (no user or password).
+3. Open **APP → tables → PRODUCT**.
+4. **Disconnect** (red square) before you start Tomcat again. If you forget, the site shows a page explaining how to fix it, and it works again as soon as you disconnect, without restarting Tomcat.
+
+## Project structure
+
+```
+src/main/java
+  core/      DB.java (Derby + Flyway), PasswordHasher.java, AppLifecycleListener.java, DatabaseUnavailableException.java
+  entity/    DAO.java, Products.java, ProductsDAO.java, AdminUserDAO.java, Category.java (the three departments)
+  store/     Cart.java, CartLine.java, ShippingMethod.java, OrderTotals.java, OrderReceipt.java
+  servlet/   AuthFilter, LoginServlet, LogoutServlet, ShopServlet, CategoryServlet, DashboardServlet,
+             ProductCreateServlet, ProductReadServlet, ProductUpdateServlet, ProductDeleteServlet,
+             ProductArtServlet (pictures), CartServlet, CheckoutServlet, OrderConfirmationServlet,
+             ProductForm and CheckoutForm (form checks), Flash (one-time messages)
+src/main/resources/db/migrations   V1, V2, V3 SQL scripts
+src/main/webapp
+  index.jsp, shop.jsp, rods_reels.jsp, line_lures.jsp, tackle_accessories.jsp
+  cart.jsp, checkout.jsp, order_confirmation.jsp, login.jsp, dashboard.jsp, error.jsp
+  product_create.jsp, product_read.jsp, product_update.jsp, product_delete.jsp
+  WEB-INF/web.xml, WEB-INF/jspf/ (shared header, footer, product cards, department buttons, product fields)
+  WEB-INF/product-art/ (SVG picture templates)
+  css/storefront.css, images/favicon.svg
+```
+
+**How a request flows:** browser → `AuthFilter` (login check, CSRF token check) → servlet → `ProductsDAO` → `DB` (Derby) → the servlet forwards to the JSP, which shows the data with JSTL.
+
+## Security notes
+
+- Every SQL statement is a `PreparedStatement` (no SQL injection).
+- Everything shown on a page goes through `<c:out>` or `fn:escapeXml` (no HTML injection).
+- Admin forms and the cart and checkout forms carry a per-session CSRF token; the session ID is changed at login, and logging out is a POST.
+- After adding to the cart, the shopper is only ever sent back to one of the store's own pages.
+- To add another admin, run `java -cp target/classes core.PasswordHasher NewPassword` and insert the printed salt and hash into `admin_user`.

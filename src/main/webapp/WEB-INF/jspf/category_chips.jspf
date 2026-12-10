@@ -1,0 +1,16 @@
+<%--
+  Project: ProjectWebStorefront
+  Purpose Details: Department switcher shown on the All gear page and the three department pages. The chip
+                   for the page you are on is highlighted (activeNav).
+  Course: CMPSC 221
+  Author: Eric Duong
+  Date Developed: 12/10/2026
+  Last Date Changed: 12/10/2026
+  Revision: 1.0
+--%>
+<nav class="d-flex flex-wrap gap-2" aria-label="Shop by department">
+  <a class="tl-chip ${activeNav eq 'shop' ? 'active' : ''}" href="${ctx}/shop">All gear</a>
+  <a class="tl-chip ${activeNav eq 'rods-and-reels' ? 'active' : ''}" href="${ctx}/rods-and-reels">Rods &amp; Reels</a>
+  <a class="tl-chip ${activeNav eq 'line-and-lures' ? 'active' : ''}" href="${ctx}/line-and-lures">Line &amp; Lures</a>
+  <a class="tl-chip ${activeNav eq 'tackle-and-accessories' ? 'active' : ''}" href="${ctx}/tackle-and-accessories">Tackle &amp; Accessories</a>
+</nav>

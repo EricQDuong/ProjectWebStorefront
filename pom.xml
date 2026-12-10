@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Project: ProjectWebStorefront
+  Purpose Details: Maven build file for the Tight Lines Tackle Co. fishing gear storefront. Lists the
+                   libraries (Servlet API, JSTL, Apache Derby, Flyway) and packages the servlets, JSP pages
+                   and SQL migrations into ProjectWebStorefront.war, which IntelliJ deploys to Tomcat 10.1.
+  Course: CMPSC 221
+  Author: Eric Duong
+  Date Developed: 12/10/2026
+  Last Date Changed: 12/10/2026
+  Revision: 1.0
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>edu.psu.cmpsc221</groupId>
+    <artifactId>ProjectWebStorefront</artifactId>
+    <version>1.0</version>
+    <packaging>war</packaging>
+    <name>ProjectWebStorefront</name>
+    <description>Tight Lines Tackle Co. - fishing gear storefront with an admin CRUD area (Servlets, JSP, Apache Derby).</description>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- Servlet API: Tomcat already has it, so it is "provided" and not copied into the WAR. -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>5.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- JSTL tags (c:forEach, c:if, fn:escapeXml) used by the JSP pages. -->
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <version>2.0.0</version>
+        </dependency>
+        <!-- Embedded Apache Derby database engine and JDBC driver. -->
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derby</artifactId>
+            <version>10.14.2.0</version>
+        </dependency>
+        <!-- Flyway runs the SQL files in src/main/resources/db/migrations when the app starts. -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+            <version>3.2.1</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>ProjectWebStorefront</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

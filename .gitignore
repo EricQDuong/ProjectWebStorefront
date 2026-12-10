@@ -1,0 +1,20 @@
+# Project: ProjectWebStorefront
+# Purpose Details: Files Git should not track - build output, the local Derby database and personal
+#                  IntelliJ settings. The shared Tomcat run configuration in .run/ is tracked.
+# Course: CMPSC 221
+# Author: Eric Duong
+# Date Developed: 12/10/2026
+# Last Date Changed: 12/10/2026
+# Revision: 1.0
+
+# Build output
+target/
+out/
+
+# Derby database files and log (the app creates the database again on first run)
+storefrontdb/
+derby.log
+
+# IntelliJ personal settings
+.idea/
+*.iml

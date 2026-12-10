@@ -1,0 +1,47 @@
+<%--
+  Project: ProjectWebStorefront
+  Purpose Details: The product input fields shared by product_create.jsp and product_update.jsp. Each input is
+                   named after its PRODUCT column, refills with what the user typed (form.values) and shows
+                   the server's error message under the field (form.errors).
+  Course: CMPSC 221
+  Author: Eric Duong
+  Date Developed: 12/10/2026
+  Last Date Changed: 12/10/2026
+  Revision: 1.0
+--%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
+<div class="col-md-7">
+  <label class="form-label" for="productName">Product name <span class="tl-col-tag">product_name</span></label>
+  <input class="form-control ${not empty form.errors.productName ? 'is-invalid' : ''}" id="productName" name="productName"
+         type="text" maxlength="60" required placeholder="Lakeside Spinning Rod" value="${fn:escapeXml(form.values.productName)}">
+  <div class="invalid-feedback"><c:out value="${form.errors.productName}"/></div>
+</div>
+<div class="col-md-5">
+  <label class="form-label" for="productPrice">Price (USD) <span class="tl-col-tag">product_price</span></label>
+  <div class="input-group has-validation">
+    <span class="input-group-text">$</span>
+    <input class="form-control ${not empty form.errors.productPrice ? 'is-invalid' : ''}" id="productPrice" name="productPrice"
+           type="number" min="0" max="99999999.99" step="0.01" required placeholder="89.99" value="${fn:escapeXml(form.values.productPrice)}">
+    <div class="invalid-feedback"><c:out value="${form.errors.productPrice}"/></div>
+  </div>
+</div>
+<div class="col-12">
+  <label class="form-label" for="productDescription">Description <span class="tl-col-tag">product_description</span></label>
+  <textarea class="form-control ${not empty form.errors.productDescription ? 'is-invalid' : ''}" id="productDescription"
+            name="productDescription" rows="3" maxlength="255" required
+            placeholder="What it is, what it's for, and what makes it good."><c:out value="${form.values.productDescription}"/></textarea>
+  <div class="invalid-feedback"><c:out value="${form.errors.productDescription}"/></div>
+</div>
+<div class="col-md-6">
+  <label class="form-label" for="productColor">Color <span class="tl-col-tag">product_color</span></label>
+  <input class="form-control ${not empty form.errors.productColor ? 'is-invalid' : ''}" id="productColor" name="productColor"
+         type="text" maxlength="30" required placeholder="Firetiger" value="${fn:escapeXml(form.values.productColor)}">
+  <div class="invalid-feedback"><c:out value="${form.errors.productColor}"/></div>
+</div>
+<div class="col-md-6">
+  <label class="form-label" for="productSize">Size <span class="tl-col-tag">product_size</span></label>
+  <input class="form-control ${not empty form.errors.productSize ? 'is-invalid' : ''}" id="productSize" name="productSize"
+         type="text" maxlength="30" required placeholder="7 ft, Size 3000, 300 yd, Large" value="${fn:escapeXml(form.values.productSize)}">
+  <div class="invalid-feedback"><c:out value="${form.errors.productSize}"/></div>
+</div>

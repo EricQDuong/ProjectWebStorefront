@@ -1,0 +1,89 @@
+<%--
+  Project: ProjectWebStorefront
+  Purpose Details: Shared top of every page (added with the JSP include directive): the HTML head with Bootstrap 5.3
+                   and storefront.css, the Tight Lines logo, and the navigation bar. Store pages show the
+                   departments and the Cart button; a logged-in admin sees the Create / Read / Update / Delete
+                   links on the admin pages.
+  Course: CMPSC 221
+  Author: Eric Duong
+  Date Developed: 12/10/2026
+  Last Date Changed: 12/10/2026
+  Revision: 1.1
+--%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%-- ctx is the context path (for example /ProjectWebStorefront), so links work wherever Tomcat deploys the app. --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="isAdmin" value="${not empty sessionScope.adminUser}"/>
+<c:set var="cartCount" value="${empty sessionScope.cart ? 0 : sessionScope.cart.itemCount}"/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><c:out value="${pageTitle}"/> | Tight Lines Tackle Co.</title>
+  <link rel="icon" type="image/svg+xml" href="${ctx}/images/favicon.svg">
+  <%-- Bootstrap supplies the grid, cards, forms and tables; storefront.css adds the lake-and-lure theme. --%>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <%-- ?v= changes with each revision so browsers drop an old cached copy of the stylesheet. --%>
+  <link href="${ctx}/css/storefront.css?v=1.1" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="tl-nav">
+  <div class="container d-flex flex-wrap align-items-center gap-3 py-3">
+    <a class="tl-brand me-auto" href="${ctx}/">
+      <svg class="tl-logo" width="40" height="26" viewBox="0 0 40 26" aria-hidden="true">
+        <path d="M3 13 C9 3, 22 2, 29 13 C22 24, 9 23, 3 13 Z" fill="#2dd4bf"/>
+        <path d="M28 13 L38 5 L35.5 13 L38 21 Z" fill="#f97316"/>
+        <path d="M14 6.5 C15.5 10, 15.5 16, 14 19.5" fill="none" stroke="#0b2a3c" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+        <circle cx="8.5" cy="11.5" r="1.8" fill="#0b2a3c"/>
+      </svg>
+      <span>Tight Lines <small>Tackle Co.</small></span>
+    </a>
+    <c:choose>
+      <%-- Admin pages (dashboard and CRUD) keep the admin menu. Store pages set navMode to "public". --%>
+      <c:when test="${isAdmin and navMode ne 'public'}">
+        <a class="tl-link ${activeNav eq 'dashboard' ? 'active' : ''}" href="${ctx}/dashboard">Dashboard</a>
+        <a class="tl-link ${activeNav eq 'create' ? 'active' : ''}" href="${ctx}/product_create">Create</a>
+        <a class="tl-link ${activeNav eq 'read' ? 'active' : ''}" href="${ctx}/product_read">Read</a>
+        <a class="tl-link ${activeNav eq 'update' ? 'active' : ''}" href="${ctx}/product_update">Update</a>
+        <a class="tl-link ${activeNav eq 'delete' ? 'active' : ''}" href="${ctx}/product_delete">Delete</a>
+        <a class="tl-link ${activeNav eq 'shop' ? 'active' : ''}" href="${ctx}/shop">Storefront</a>
+        <%-- Logging out changes state, so it is a POST form carrying the CSRF token, not a plain link. --%>
+        <form action="${ctx}/logout" method="post" class="m-0">
+          <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+          <button class="btn btn-sm btn-outline-light" type="submit">Log out <c:out value="${sessionScope.adminUser}"/></button>
+        </form>
+      </c:when>
+      <c:otherwise>
+        <%-- On smaller screens these links move to their own row under the logo; on phones that row scrolls sideways (see storefront.css). --%>
+        <div class="tl-shop-links">
+          <a class="tl-link ${activeNav eq 'home' ? 'active' : ''}" href="${ctx}/">Home</a>
+          <a class="tl-link ${activeNav eq 'rods-and-reels' ? 'active' : ''}" href="${ctx}/rods-and-reels">Rods &amp; Reels</a>
+          <a class="tl-link ${activeNav eq 'line-and-lures' ? 'active' : ''}" href="${ctx}/line-and-lures">Line &amp; Lures</a>
+          <a class="tl-link ${activeNav eq 'tackle-and-accessories' ? 'active' : ''}" href="${ctx}/tackle-and-accessories">Tackle &amp; Accessories</a>
+          <a class="tl-link ${activeNav eq 'shop' ? 'active' : ''}" href="${ctx}/shop">All gear</a>
+          <c:choose>
+            <c:when test="${isAdmin}"><a class="btn btn-sm btn-outline-light" href="${ctx}/dashboard">Dashboard</a></c:when>
+            <c:otherwise><a class="btn btn-sm tl-btn-lure" href="${ctx}/login">Admin login</a></c:otherwise>
+          </c:choose>
+        </div>
+        <a class="tl-cart-link ${activeNav eq 'cart' ? 'active' : ''}" href="${ctx}/cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21.5 7H6.3"/></svg>
+          <span>Cart</span>
+          <c:if test="${cartCount > 0}"><span class="tl-cart-badge" aria-label="${cartCount} items">${cartCount}</span></c:if>
+        </a>
+        <script>
+          // Phones: slide the department row so the link for the current page is in view.
+          (function () {
+            var row = document.querySelector('.tl-shop-links');
+            var active = row && row.querySelector('.active');
+            if (active && row.scrollWidth > row.clientWidth) {
+              row.scrollLeft = active.offsetLeft - row.offsetLeft - 12;
+            }
+          })();
+        </script>
+      </c:otherwise>
+    </c:choose>
+  </div>
+</nav>
+<main class="flex-grow-1">
